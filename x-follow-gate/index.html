@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unlock the resource</title>
+<meta name="description" content="Follow on X to unlock the link.">
+<style>
+  :root { --bg:#0a0a0a; --card:#141414; --line:#262626; --text:#f5f5f5; --muted:#a3a3a3; --accent:#1d9bf0; --ok:#22c55e; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+         background:var(--bg); color:var(--text); font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { width:100%; max-width:440px; }
+  h1 { font-size:28px; letter-spacing:-0.02em; margin:0 0 6px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .step { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:12px; transition:opacity .2s; }
+  .step.locked { opacity:.4; pointer-events:none; }
+  .label { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:6px; }
+  .step h2 { font-size:17px; margin:0 0 10px; }
+  .step p { color:var(--muted); margin:0 0 12px; font-size:14px; }
+  input { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#0d0d0d; color:var(--text); font:inherit; margin-bottom:10px; }
+  input:focus { outline:2px solid var(--accent); border-color:transparent; }
+  .btn { display:block; width:100%; text-align:center; padding:12px; border-radius:999px; border:0; font:inherit; font-weight:600;
+         cursor:pointer; text-decoration:none; background:var(--text); color:#000; margin-top:8px; }
+  .btn.blue { background:var(--accent); color:#fff; }
+  .btn.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
+  .err { color:#f87171; font-size:13px; min-height:18px; margin:0; }
+  .done { color:var(--ok); font-size:14px; font-weight:600; }
+  .copy { display:flex; gap:8px; margin-top:10px; }
+  .copy input { margin:0; font-size:13px; }
+  .copy button { flex:none; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:#0d0d0d; color:var(--text); cursor:pointer; }
+  footer { text-align:center; color:var(--muted); font-size:12px; margin-top:20px; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p class="sub" id="subtitle"></p>
+
+  <section class="step" id="s1">
+    <div class="label">Step 1 of 3</div>
+    <h2>Drop a post link</h2>
+    <p>Paste the link to any of my posts on X.</p>
+    <input id="postLink" type="url" placeholder="https://x.com/yourhandle/status/…" autocomplete="off">
+    <p class="err" id="err1"></p>
+    <button class="btn" id="b1">Continue</button>
+  </section>
+
+  <section class="step locked" id="s2">
+    <div class="label">Step 2 of 3</div>
+    <h2 id="followTitle"></h2>
+    <p>Tap below to follow, turn on post notifications (🔔) if you like, then come back to this tab.</p>
+    <a class="btn blue" id="followBtn" target="_blank" rel="noopener">Follow on X</a>
+    <button class="btn ghost" id="b2">I've followed: unlock</button>
+  </section>
+
+  <section class="step locked" id="s3">
+    <div class="label">Step 3 of 3</div>
+    <h2>Unlocked 🎉</h2>
+    <p id="rewardText"></p>
+    <a class="btn" id="rewardBtn" target="_blank" rel="noopener"></a>
+    <div class="copy"><input id="rewardUrl" readonly><button id="copyBtn">Copy</button></div>
+  </section>
+
+  <footer>made by <a id="footerLink" target="_blank" rel="noopener"></a> · not affiliated with Arena</footer>
+</main>
+
+<script>
+  // ===== Edit these =====
+  const CONFIG = {
+    handle: "YOURHANDLE",                       // your X handle, no @
+    title: "free AI coding access",
+    subtitle: "Follow me on X to unlock the direct link.",
+    rewardText: "Arena's Code Direct mode lets you build websites, apps and code with frontier AI models for free, no subscription. Thanks for the follow!",
+    rewardLabel: "Open Arena Code Direct",
+    rewardUrl: "https://arena.ai/code/direct"
+  };
+  // ======================
+
+  const $ = id => document.getElementById(id);
+  const h = CONFIG.handle;
+  document.title = CONFIG.title;
+  $("title").textContent = CONFIG.title;
+  $("subtitle").textContent = CONFIG.subtitle;
+  $("followTitle").textContent = "Follow @" + h;
+  $("followBtn").href = "https://x.com/intent/follow?screen_name=" + encodeURIComponent(h);
+  $("followBtn").textContent = "Follow @" + h + " on X";
+  $("rewardText").textContent = CONFIG.rewardText;
+  $("rewardBtn").textContent = CONFIG.rewardLabel;
+  $("footerLink").textContent = "@" + h;
+  $("footerLink").href = "https://x.com/" + encodeURIComponent(h);
+
+  const KEY = "xgate:" + h;
+  const unlock = n => {
+    for (let i = 1; i <= 3; i++) $("s" + i).classList.toggle("locked", i > n);
+    if (n >= 2 && $("b1")) $("b1").outerHTML = '<p class="done">✓ Post link added</p>';
+    if (n >= 3) {
+      if ($("b2")) $("b2").outerHTML = '<p class="done">✓ Followed</p>';
+      $("rewardBtn").href = CONFIG.rewardUrl;
+      $("rewardUrl").value = CONFIG.rewardUrl;
+    }
+    localStorage.setItem(KEY, n);
+  };
+
+  $("b1").onclick = () => {
+    const v = $("postLink").value.trim();
+    if (!/^https?:\/\/(www\.)?(x|twitter)\.com\/[^/]+\/status\/\d+/i.test(v)) {
+      $("err1").textContent = "That doesn't look like an X post link.";
+      return;
+    }
+    unlock(2);
+  };
+  let clickedFollow = false;
+  $("followBtn").onclick = () => { clickedFollow = true; };
+  $("b2").onclick = () => {
+    if (!clickedFollow) { $("followBtn").click(); clickedFollow = true; return; }
+    unlock(3);
+  };
+  $("copyBtn").onclick = () => {
+    navigator.clipboard.writeText(CONFIG.rewardUrl);
+    $("copyBtn").textContent = "Copied";
+  };
+
+  const saved = +localStorage.getItem(KEY);
+  if (saved >= 2) unlock(saved);
+</script>
+</body>
+</html>
