@@ -193,6 +193,9 @@ footer .links { display: flex; justify-content: center; gap: 8px 26px; flex-wrap
 footer a { color: var(--ink-2); text-decoration: none; font-size: 14px; }
 footer a:hover { color: var(--blue); }
 footer p { color: var(--ink-3); font-size: 13px; }
+footer p.credit { margin-top: 6px; }
+footer p.credit a { font-size: 13px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
+footer p.credit a:hover { color: var(--blue); }
 
 /* ---------- legal/long-form pages ---------- */
 .page-title { padding: clamp(48px, 7vw, 80px) 0 26px; }

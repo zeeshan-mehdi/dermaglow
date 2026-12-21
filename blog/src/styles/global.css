@@ -201,6 +201,9 @@ footer {
 footer a { color: var(--on-shell-2); text-decoration: none; margin: 0 13px; font-size: 14px; }
 footer a:hover { color: var(--blue); }
 footer p { color: #8A91A3; font-size: 13px; margin-top: 14px; }
+footer p.credit { margin-top: 6px; }
+footer p.credit a { margin: 0; font-size: 13px; color: #8A91A3; text-decoration: underline; text-underline-offset: 2px; }
+footer p.credit a:hover { color: var(--blue); }
 
 @media (max-width: 640px) {
   nav { padding: 14px 18px; }
