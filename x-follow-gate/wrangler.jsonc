@@ -1,0 +1,7 @@
+{
+  // worker.js embeds public/index.html. Regenerate it after editing the page.
+  "name": "x-follow-gate",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "ai.zeeshanmehdi.com", "custom_domain": true }]
+}
