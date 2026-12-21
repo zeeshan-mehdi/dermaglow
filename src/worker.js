@@ -32,7 +32,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const m = url.pathname.match(/^\/get\/([a-z]+)\/?$/);
-    if (m && request.method === "GET") return storeRedirect(request, env, m[1], url);
+    if (m && (request.method === "GET" || request.method === "HEAD")) return storeRedirect(request, env, m[1], url);
     if (url.pathname === "/stats" && request.method === "GET") return stats(request, env);
     // Anything else: the static site, including _redirects and _headers —
     // counted as a page view when it is an HTML page for a person.
@@ -58,7 +58,13 @@ async function storeRedirect(request, env, store, url) {
   const country = request.headers.get("CF-IPCountry") || "";
   const device = deviceClass(request.headers.get("User-Agent") || "");
 
-  if (env.STORE_CLICKS && device !== "bot") {
+  // Link-preview crawlers (X, iMessage, Slack, WhatsApp …) build their card
+  // from the page they land on. Sent straight to the store they show the
+  // store's card, or none at all, so they get a small page carrying
+  // Dermaglow's own card instead. People never see it: they are redirected.
+  if (device === "bot") return previewPage(store, target, url);
+
+  if (env.STORE_CLICKS && request.method === "GET") {
     try {
       env.STORE_CLICKS.writeDataPoint({
         blobs: [store, src, referrerHost, country, device],
@@ -69,6 +75,35 @@ async function storeRedirect(request, env, store, url) {
   }
 
   return Response.redirect(target, 302);
+}
+
+function previewPage(store, target, url) {
+  const title = "Dermaglow — Know Your Skin, Spot by Spot";
+  const desc = "Want clearer skin? Scan your face: every spot mapped and tracked, with an AI coach and a routine built around you.";
+  const image = "https://dermaglowbeauty.com/og-image.jpg";
+  const self = `https://dermaglowbeauty.com${url.pathname}`;
+  const html = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>${title}</title>
+<meta name="description" content="${desc}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${desc}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${self}">
+<meta property="og:site_name" content="Dermaglow">
+<meta property="og:image" content="${image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${desc}">
+<meta name="twitter:image" content="${image}">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url=${target}">
+</head><body><a href="${target}">Get Dermaglow on the ${store === "android" ? "Play Store" : "App Store"}</a></body></html>`;
+  return new Response(html, {
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+  });
 }
 
 
